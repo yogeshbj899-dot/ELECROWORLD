@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>⚡ElectroWorld</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",sans-serif;}
+
+body{
+  background:linear-gradient(135deg,#020617,#0f172a);
+  color:#fff;
+}
+
+/* NAVBAR */
+.navbar{
+  background:linear-gradient(135deg,#7c3aed,#22d3ee);
+  padding:16px 25px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 10px 25px rgba(0,0,0,.4);
+}
+.logo{
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:1px;
+}
+.navbar a{
+  color:white;
+  margin-left:18px;
+  text-decoration:none;
+  font-weight:600;
+}
+.navbar a:hover{opacity:.8}
+
+.container{padding:25px}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:20px;
+}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  border-radius:18px;
+  padding:15px;
+  text-align:center;
+  box-shadow:0 15px 35px rgba(0,0,0,.5);
+  transition:.3s;
+}
+.card:hover{transform:translateY(-8px)}
+.card img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:14px;
+}
+.card h3{margin:10px 0}
+.card p{color:#22d3ee;font-size:18px}
+
+/* BUTTONS */
+.btn{
+  background:linear-gradient(135deg,#7c3aed,#22d3ee);
+  color:white;
+  padding:12px;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  width:90%;
+  margin-top:10px;
+  font-size:15px;
+}
+.btn:hover{opacity:.9}
+
+.btn-remove{
+  background:#ef4444;
+  border:none;
+  padding:8px 14px;
+  border-radius:20px;
+  color:white;
+  cursor:pointer;
+}
+
+/* INPUT */
+input{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  border:none;
+  outline:none;
+}
+
+/* PAYMENT MODAL */
+.modal{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,.7);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+.modal-box{
+  background:#020617;
+  padding:25px;
+  border-radius:20px;
+  width:320px;
+  text-align:center;
+  box-shadow:0 0 30px #22d3ee;
+}
+.modal-box h3{margin-bottom:10px}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="logo">⚡ ElectroWorld</div>
+  <div id="navLinks"></div>
+</div>
+
+<div id="app" class="container"></div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal" id="paymentModal">
+  <div class="modal-box">
+    <h3>💳 Card Payment</h3>
+    <input placeholder="Card Number">
+    <input placeholder="Card Holder Name">
+    <input placeholder="MM/YY">
+    <input placeholder="CVV">
+    <button class="btn" onclick="makePayment()">Pay Now</button>
+  </div>
+</div>
+
+<script>
+// ---------- PRODUCTS (UNCHANGED) ----------
+const products=[
+ {id:1,name:"iPhone 15",price:79999,image:"https://m.media-amazon.com/images/I/71d7rfSl0wL._SL1500_.jpg"},
+ {id:2,name:"Samsung Galaxy S22",price:64999,image:"https://m.media-amazon.com/images/I/71PvHfU+pwL._SL1500_.jpg"},
+ {id:3,name:"OnePlus",price:17999,image:"https://m.media-amazon.com/images/I/71AvQd3VzqL._SL1500_.jpg"},
+ {id:4,name:"Realme 12 Pro+",price:29999,image:"https://m.media-amazon.com/images/I/71tCOhEigtL._SL1500_.jpg"},
+ {id:5,name:"OnePlus Nord CE 3",price:24999,image:"https://m.media-amazon.com/images/I/61amb0CfMGL._SL1500_.jpg"},
+ {id:6,name:"Xiaomi 13 Pro",price:59999,image:"https://m.media-amazon.com/images/I/61RvCwjI7dL._SL1500_.jpg"},
+ {id:7,name:"iPhone 14",price:65999,image:"https://m.media-amazon.com/images/I/61cwywLZR-L._SL1500_.jpg"},
+ {id:8,name:"iPhone 13",price:58999,image:"https://m.media-amazon.com/images/I/61VuVU94RnL._SL1500_.jpg"},
+ {id:9,name:"iPhone SE (3rd Gen)",price:49999,image:"https://m.media-amazon.com/images/I/61TOWf11+jL._SL1500_.jpg"},
+ {id:10,name:"iPhone 13 Pro",price:25999,image:"https://m.media-amazon.com/images/I/71d7rfSl0wL._SL1500_.jpg"},
+ {id:11,name:"OnePlus 10R",price:34999,image:"https://m.media-amazon.com/images/I/71NXj2zX5FL._SL1500_.jpg"}
+];
+
+// ---------- AUTH ----------
+const isLoggedIn=()=>localStorage.getItem("user")!==null;
+
+// ---------- NAV ----------
+function updateNavbar(){
+ const nav=document.getElementById("navLinks");
+ if(isLoggedIn()){
+  const u=JSON.parse(localStorage.getItem("user"));
+  nav.innerHTML=`
+   <a href="#home">Home</a>
+   <a href="#cart">🛒 Cart</a>
+   <a href="#profile">👤 ${u.username}</a>
+   <a href="#" onclick="logout()">Logout</a>`;
+ }else{
+  nav.innerHTML=`
+   <a href="#home">Home</a>
+   <a href="#cart">🛒 Cart</a>
+   <a href="#login">Login</a>`;
+ }
+}
+
+// ---------- ROUTER ----------
+function router(){
+ updateNavbar();
+ const h=location.hash||"#home";
+ if(h=="#home")renderHome();
+ if(h=="#cart")renderCart();
+ if(h=="#login")renderLogin();
+ if(h=="#profile")renderProfile();
+}
+
+// ---------- HOME ----------
+function renderHome(){
+ let html=`<h2>🔥 Latest Smartphones</h2><br><div class="grid">`;
+ products.forEach(p=>{
+  html+=`
+  <div class="card">
+   <img src="${p.image}">
+   <h3>${p.name}</h3>
+   <p>₹${p.price}</p>
+   <button class="btn" onclick="addToCart(${p.id})">Add to Cart</button>
+  </div>`;
+ });
+ html+="</div>";
+ app.innerHTML=html;
+}
+
+// ---------- CART ----------
+function addToCart(id){
+ if(!isLoggedIn()){alert("Please login first");location.hash="#login";return;}
+ let cart=JSON.parse(localStorage.getItem("cart"))||[];
+ cart.push(id);
+ localStorage.setItem("cart",JSON.stringify(cart));
+ alert("Item added to cart");
+}
+
+function renderCart(){
+ let cart=JSON.parse(localStorage.getItem("cart"))||[];
+ if(cart.length==0){app.innerHTML="<h3>Your cart is empty 😕</h3>";return;}
+ let total=0,html="<h2>Your Cart</h2><br>";
+ cart.forEach((cid,i)=>{
+  let p=products.find(x=>x.id==cid);
+  total+=p.price;
+  html+=`
+  <div style="display:flex;gap:15px;align-items:center;margin-bottom:15px">
+   <img src="${p.image}" style="width:80px;border-radius:10px">
+   <div style="flex:1">
+    <h4>${p.name}</h4>
+    <p>₹${p.price}</p>
+   </div>
+   <button class="btn-remove" onclick="removeItem(${i})">Remove</button>
+  </div>`;
+ });
+ html+=`<h3>Total: ₹${total}</h3><button class="btn" onclick="openPayment()">Buy Now</button>`;
+ app.innerHTML=html;
+}
+
+function removeItem(i){
+ let cart=JSON.parse(localStorage.getItem("cart"));
+ cart.splice(i,1);
+ localStorage.setItem("cart",JSON.stringify(cart));
+ renderCart();
+}
+
+// ---------- PAYMENT ----------
+function openPayment(){
+ document.getElementById("paymentModal").style.display="flex";
+}
+
+function makePayment(){
+ document.getElementById("paymentModal").style.display="none";
+ alert("✅ Payment Successfully Completed");
+
+ const d=new Date();
+ d.setDate(d.getDate()+2);
+ alert(`🎉 Your order placed successfully!\n📦 Expected Delivery: ${d.toDateString()}`);
+
+ localStorage.removeItem("cart");
+ renderHome();
+}
+
+// ---------- LOGIN ----------
+function renderLogin(){
+ app.innerHTML=`
+ <h2>Login</h2><br>
+ <input id="username" placeholder="Username">
+ <input id="email" placeholder="Email">
+ <input id="password" type="password" placeholder="Password">
+ <button class="btn" onclick="login()">Login</button>`;
+}
+
+function login(){
+ const u=document.getElementById("username").value;
+ const e=document.getElementById("email").value;
+ const p=document.getElementById("password").value;
+ if(!u||!e||!p){alert("All fields are required");return;}
+ localStorage.setItem("user",JSON.stringify({username:u,email:e}));
+ alert("Login successful");
+ location.hash="#home";
+}
+
+// ---------- PROFILE ----------
+function renderProfile(){
+ const u=JSON.parse(localStorage.getItem("user"));
+ app.innerHTML=`
+ <h2>Profile</h2>
+ <p><b>Username:</b> ${u.username}</p>
+ <p><b>Email:</b> ${u.email}</p>
+ <button class="btn" onclick="logout()">Logout</button>`;
+}
+
+// ---------- LOGOUT ----------
+function logout(){
+ localStorage.removeItem("user");
+ alert("Logged out successfully");
+ location.hash="#home";
+}
+
+window.addEventListener("hashchange",router);
+router();
+</script>
+
+</body>
+</html>
